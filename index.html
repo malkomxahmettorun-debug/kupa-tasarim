@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kupa Tasarımı</title>
+<meta name="description" content="Kupanın sol, orta ve sağ bölümüne resim ya da yazı ekle, baskıya hazır dosyayı indir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&family=Playball&family=Great+Vibes&family=Dancing+Script:wght@700&family=Lobster&family=Playfair+Display:wght@700&family=Oswald:wght@600&display=swap">
+<style>
+:root{--ink:#14213d;--mute:#56617a;--bg:#e6ebf2;--panel:#fff;--line:#c9d2df;--cobalt:#1d45a8;--cobalt-d:#143381;--tint:#e9effb;--err:#a8231d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
+h1{font-size:1.5rem;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.125rem;line-height:1.3;margin:0;font-weight:700}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--cobalt);color:var(--cobalt)}
+.btn.main{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.main:hover{background:var(--cobalt-d);color:#fff}
+.btn:disabled{opacity:.6;cursor:default}
+.stage{position:relative;line-height:0;background:#fff;box-shadow:0 1px 2px #14213d22,0 12px 32px -16px #14213d55}
+.stage canvas{width:100%;height:auto;display:block}
+.hit{position:absolute;top:0;height:100%;border:0;padding:0;background:none;cursor:pointer;line-height:1.3;border-radius:4px}
+.hit.on{box-shadow:inset 0 0 0 2px var(--cobalt)}
+.hit.drop{background:#1d45a826}
+.hit.img{cursor:grab;touch-action:none}
+.hit.img:active{cursor:grabbing}
+.hit span{display:inline-block;max-width:80%;font-weight:600;color:var(--cobalt);font-size:clamp(.75rem,1.6vw,1rem)}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.panel{background:var(--panel);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:16px;border:2px solid transparent}
+.panel.on{border-color:var(--cobalt)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--bg);border-radius:8px;padding:4px}
+.seg button{border:0;background:none;min-height:40px;padding:4px 14px;border-radius:6px;cursor:pointer;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px #14213d33}
+.box{display:flex;flex-direction:column;gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--mute)}
+textarea,select,input[type=number]{width:100%;border:1px solid #8793a8;border-radius:8px;padding:8px 12px;background:#fff;color:var(--ink);font-size:1rem;min-height:44px}
+textarea{resize:vertical;min-height:120px}
+input[type=range]{width:100%;height:28px;accent-color:var(--cobalt);margin:0}
+input[type=color]{width:100%;height:44px;padding:4px;border:1px solid #8793a8;border-radius:8px;background:#fff;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:.875rem;color:var(--mute);margin:0}
+.err{color:var(--err);font-size:.875rem;margin:0}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.mug{background:var(--tint);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.mug canvas{width:100%;max-width:440px;margin:0 auto;display:block;cursor:grab;touch-action:pan-y}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--cobalt);flex:none}
+.check small{display:block;color:var(--mute);font-size:.875rem}
+@media(max-width:820px){.panels,.lower{grid-template-columns:minmax(0,1fr)}h1{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Kupa Tasarımı</h1><button class="btn main" data-dl>Tasarımı indir</button></header>
+<main>
+<div class="stage" id="stage"><canvas id="c" width="2000" height="921" role="img" aria-label="Kupa tasarımının düz görünümü"></canvas></div>
+<div class="panels" id="panels"></div>
+<div class="lower">
+ <section class="mug">
+  <div class="head"><h2>Kupada görünüm</h2><div class="seg" id="views"><button data-r="-91">Sol</button><button data-r="0">Orta</button><button data-r="91">Sağ</button></div></div>
+  <canvas id="m" width="880" height="760" role="img" aria-label="Tasarımın kupa üzerindeki görünümü"></canvas>
+  <label class="f">Kupayı çevir<input type="range" id="rot" min="-95" max="95" value="-65"></label>
+ </section>
+ <section class="panel">
+  <h2>Şablon ve baskı</h2>
+  <label class="f">Çerçeve<select id="frame"><option value="klasik">Klasik süslemeli</option><option value="ince">İnce çizgi</option><option value="yok">Çerçevesiz</option></select></label>
+  <div class="two"><label class="f">Çerçeve rengi<input type="color" id="fc"></label><label class="f">Zemin rengi<input type="color" id="bg"></label></div>
+  <label class="f">Baskı genişliği (cm)<input type="number" id="cm" min="10" max="30" step="0.1"></label>
+  <p class="hint" id="size"></p>
+  <label class="check"><input type="checkbox" id="mir"><span>Ters (ayna) indir<small>Süblimasyon kâğıdı için. Yazıcın zaten ters basıyorsa işaretleme.</small></span></label>
+  <div class="row"><button class="btn main" data-dl>Tasarımı indir</button><button class="btn" id="reset">Baştan başla</button></div>
+  <p class="hint">Resimlerin hiçbir yere yüklenmez, yalnızca bu tarayıcıda kalır.</p>
+  <p class="err" id="derr" role="alert" hidden></p>
+ </section>
+</div>
+</main>
+</div>
+<script>
+const CORNER=new Path2D("M45.1 0.9L41.2 1.9L39.1 2.6L35.9 4.4L35.0 4.4L34.3 4.1L32.7 2.9L32.0 2.7L31.2 2.8L29.6 4.1L28.9 4.3L28.2 4.2L25.0 2.6L22.0 2.3L17.0 2.4L14.0 3.3L12.0 3.5L9.0 3.5L6.0 2.5L5.2 2.5L4.9 2.9L5.1 3.4L7.6 6.0L9.4 7.0L11.0 7.6L14.9 8.5L15.4 9.1L15.8 11.9L16.6 13.9L17.8 15.7L19.4 17.0L19.9 17.2L20.3 16.8L21.4 14.9L23.1 13.6L25.0 13.4L27.0 13.6L27.8 13.8L28.9 14.5L30.2 16.2L30.4 18.0L30.0 19.5L28.7 22.0L29.1 22.5L30.0 22.4L31.2 21.8L32.4 20.9L33.9 19.4L35.9 16.3L40.1 8.6L41.5 7.0L43.1 5.5L44.2 4.9L47.2 3.8L49.0 3.6L50.8 3.9L52.9 4.7L54.1 5.4L56.3 7.2L57.1 8.4L57.6 10.0L57.6 12.0L57.3 13.9L55.7 16.2L54.6 17.1L54.0 17.3L53.3 17.1L50.9 15.5L50.1 15.6L47.3 17.9L41.2 18.8L38.4 19.9L36.8 21.0L37.1 21.4L42.0 21.8L45.0 22.5L50.2 24.2L56.1 25.1L57.8 25.0L61.0 24.5L64.0 23.7L64.8 23.7L67.1 25.5L68.0 25.7L68.8 25.3L69.9 24.4L70.9 23.8L71.4 24.2L72.5 26.1L73.4 29.0L73.4 31.0L72.4 33.9L71.5 35.0L70.4 35.9L69.0 36.4L67.1 36.3L64.8 34.8L64.2 34.8L63.8 35.2L63.7 36.0L64.0 37.6L64.7 38.8L65.7 39.8L66.9 40.5L67.5 41.1L67.4 41.9L65.9 44.2L65.4 46.0L65.6 49.0L65.8 49.8L66.5 51.0L67.9 52.7L68.9 53.2L69.2 52.9L68.9 50.8L69.0 49.6L70.1 47.6L71.1 46.5L72.3 45.8L76.1 42.6L78.0 40.5L78.6 39.0L79.3 37.0L79.4 34.0L79.2 32.1L77.7 28.1L78.1 27.6L79.0 27.6L84.4 29.0L87.0 29.1L88.8 29.0L92.0 28.4L94.9 27.4L97.5 26.0L100.4 23.9L103.5 21.0L110.5 13.1L114.5 10.0L117.1 8.7L119.2 7.9L124.0 6.7L126.9 6.3L127.2 6.0L126.9 5.7L123.9 4.7L118.9 3.9L117.0 3.9L111.0 4.7L105.9 6.4L105.1 6.4L104.5 6.0L102.6 4.0L101.9 3.7L101.2 3.8L99.7 5.1L99.0 5.5L98.1 5.4L94.9 3.8L92.0 3.5L89.4 4.0L84.8 6.3L82.0 7.4L80.0 7.5L79.1 7.3L77.1 6.5L74.8 4.6L74.2 4.5L73.8 5.0L74.0 6.6L74.8 8.8L75.6 9.8L78.0 11.4L80.2 12.1L82.0 12.4L82.8 12.6L83.1 13.1L82.9 14.2L82.9 15.8L83.8 17.8L84.2 18.1L84.8 18.2L85.2 17.8L85.8 16.2L87.0 14.5L88.1 13.7L89.0 13.4L91.0 13.3L93.0 13.5L94.3 14.2L95.3 15.2L96.0 16.6L96.3 18.0L96.1 19.7L95.0 21.6L93.5 23.0L90.9 24.3L88.0 24.9L85.7 25.0L82.0 24.4L79.1 23.4L76.5 22.0L74.2 20.4L70.5 17.0L62.1 7.4L60.0 5.5L57.8 3.9L55.8 2.8L52.9 1.7L50.4 1.0ZM1.1 5.8L0.8 6.0L1.3 7.1L2.2 10.1L2.3 12.0L0.7 18.0L0.5 21.0L0.8 22.8L1.7 24.8L3.2 27.2L3.1 27.8L2.8 28.3L0.9 30.0L3.1 32.4L3.3 33.1L3.2 33.8L0.6 38.1L-0.2 40.1L-0.4 42.0L-0.4 46.0L0.0 48.5L1.0 50.6L2.1 52.4L5.3 56.1L8.1 58.4L16.4 64.1L19.7 66.9L22.1 69.4L24.1 72.3L25.4 75.0L25.9 76.8L26.2 79.0L26.1 80.8L25.5 83.0L24.4 84.8L22.9 86.4L21.8 87.3L19.4 88.0L18.2 88.0L16.1 87.5L13.8 85.8L13.1 84.0L13.0 83.0L13.2 82.0L13.9 80.4L14.9 79.4L16.1 78.7L17.8 78.2L18.3 77.8L18.3 77.1L17.9 76.6L15.5 76.0L13.1 76.2L12.5 75.8L11.4 72.1L11.0 71.4L9.7 69.9L7.9 68.7L5.8 67.9L4.1 67.9L3.6 68.2L3.8 68.8L6.0 71.5L6.5 73.0L6.5 74.0L6.0 76.4L3.0 81.4L2.3 84.0L2.3 85.0L2.7 86.9L4.4 90.0L4.3 90.8L2.8 92.3L2.6 93.0L2.9 93.6L5.0 95.4L5.4 96.1L5.3 96.9L3.6 101.0L2.8 106.0L2.9 108.9L3.9 113.8L4.8 115.8L5.0 116.1L5.3 115.8L6.7 110.1L7.8 107.2L9.6 104.2L12.6 101.1L21.3 94.9L24.1 92.6L27.0 89.5L27.9 88.4L29.0 86.5L30.1 83.8L30.4 82.0L30.5 79.0L30.2 75.1L28.9 71.8L29.0 70.9L32.2 72.1L37.0 72.8L41.8 72.1L43.8 71.3L45.6 70.1L50.5 65.0L51.7 64.1L53.0 63.5L56.9 63.4L57.2 63.0L56.5 62.0L54.8 60.9L51.0 60.3L47.2 60.8L45.4 61.9L44.2 62.2L41.8 59.8L39.8 58.9L38.1 58.8L37.5 59.2L37.4 59.9L38.4 61.1L38.8 63.0L38.2 64.8L36.8 66.1L34.0 67.4L31.0 67.6L29.1 67.3L26.2 66.1L25.2 65.3L24.9 65.0L25.1 64.6L27.0 62.8L26.8 61.7L24.9 59.8L24.8 59.0L26.1 54.8L26.3 53.0L26.3 51.0L25.4 47.0L22.8 39.9L22.5 38.0L22.4 35.0L22.3 34.2L22.0 33.9L20.5 36.1L19.2 38.8L18.8 40.1L18.4 43.9L18.0 44.5L15.8 46.2L15.7 47.0L15.9 47.7L17.1 49.3L17.3 50.0L17.2 50.8L16.8 51.2L15.7 52.1L13.6 53.1L12.9 53.3L11.0 53.5L9.1 53.3L8.4 53.1L6.4 52.1L5.3 51.2L3.6 48.9L2.6 46.0L2.6 45.0L2.9 43.3L4.6 40.1L6.2 38.6L8.0 37.5L12.0 35.5L17.8 33.1L20.8 31.3L22.8 29.3L24.1 26.9L23.8 26.6L23.2 26.6L21.4 27.9L19.0 28.6L17.0 28.7L16.1 28.4L14.9 27.6L13.6 25.9L13.3 24.0L13.4 23.0L13.7 22.2L14.5 21.0L16.9 19.5L17.2 19.0L17.0 18.5L14.8 16.8L11.9 15.7L8.1 15.3L7.7 14.8L7.0 11.5L5.6 8.9L3.6 7.0L2.3 6.1ZM24.0 22.7L23.7 23.0L23.9 23.6L28.0 28.5L30.4 32.1L32.5 36.0L33.3 38.1L34.4 42.0L34.7 45.0L34.5 50.0L33.5 53.0L33.5 54.0L34.1 54.6L35.0 54.6L35.9 54.3L37.8 53.3L39.5 52.0L41.5 50.0L42.1 49.7L42.7 49.9L48.2 53.1L51.1 54.2L54.2 55.1L59.0 55.6L59.8 55.4L60.3 54.9L60.3 54.0L60.0 51.4L58.2 46.2L56.4 43.1L54.2 40.3L53.8 39.2L54.1 38.6L56.4 36.9L58.2 34.8L59.2 32.8L59.3 32.0L59.0 31.0L55.8 32.1L53.0 32.5L47.0 32.6L43.2 32.1L37.2 30.2L34.5 29.0L31.2 27.3Z"),FLOUR=new Path2D("M965.2 17.8L963.2 18.8L961.5 20.0L959.4 22.0L957.7 24.2L955.9 28.2L955.0 31.6L954.8 34.0L954.9 36.9L955.8 40.8L956.7 42.9L958.1 45.5L960.9 48.6L969.9 57.6L970.1 58.0L969.8 58.3L969.0 58.3L967.8 57.9L966.0 57.6L960.0 57.5L956.0 57.7L953.0 58.4L950.1 58.8L944.1 60.7L941.2 61.8L932.6 66.1L927.6 69.1L921.7 73.1L913.7 79.2L907.1 84.6L899.1 91.6L884.0 105.5L880.7 108.1L876.4 111.9L872.4 115.0L868.6 117.1L864.9 118.3L863.0 118.5L860.0 118.4L856.1 117.3L853.4 116.0L851.7 114.9L850.1 113.4L848.2 111.2L847.1 109.3L845.7 105.9L845.3 102.0L845.6 98.0L846.6 95.1L848.0 92.6L850.0 90.4L852.2 88.8L855.1 87.7L857.0 87.4L858.9 87.6L862.4 89.1L865.0 91.5L865.9 92.7L866.4 94.0L867.0 96.3L867.1 97.9L866.3 101.0L866.0 101.4L865.6 101.0L864.4 97.1L862.6 94.9L860.8 93.7L858.0 93.1L857.0 93.2L855.2 93.7L854.0 94.5L853.0 95.5L852.0 96.5L850.8 99.2L850.6 101.0L850.8 102.9L852.0 105.6L854.2 108.2L856.1 109.4L858.2 110.1L860.0 110.3L861.9 110.2L864.8 109.2L865.9 108.5L868.5 106.0L870.0 103.5L871.2 99.9L871.4 98.0L871.2 95.0L870.3 92.1L869.0 89.5L867.1 87.3L865.6 85.9L863.9 84.7L861.8 83.8L858.8 83.0L855.3 83.0L852.2 83.8L849.6 85.1L847.9 86.4L845.9 88.4L843.9 91.3L842.0 95.4L840.9 100.1L840.8 102.0L840.9 103.8L842.0 108.5L843.5 111.9L846.0 115.5L849.6 118.9L853.3 121.1L856.1 122.3L862.1 123.0L867.0 122.4L870.8 121.2L873.9 119.4L876.8 117.3L883.3 111.9L888.1 107.5L890.8 105.4L898.0 98.5L908.6 89.1L918.5 81.0L926.1 75.5L932.1 71.6L937.2 68.8L942.0 66.5L942.9 66.4L943.3 67.0L943.1 67.6L940.6 71.1L939.0 74.4L937.8 77.2L937.3 79.9L936.8 81.1L936.4 85.0L936.4 89.0L936.7 92.0L937.7 95.9L939.3 99.2L941.2 102.3L943.5 105.0L946.2 107.2L950.1 109.4L954.6 110.9L958.0 111.3L960.8 111.1L964.5 110.0L968.4 107.9L971.5 105.0L973.9 101.4L975.2 98.8L976.3 94.0L976.4 91.0L976.3 89.0L975.3 85.1L973.1 81.3L971.3 79.2L969.0 77.5L967.0 76.4L965.7 75.9L964.0 75.6L960.0 75.5L958.1 75.8L955.5 77.0L952.8 79.2L951.1 81.6L949.7 85.0L949.3 88.0L949.3 90.0L949.8 91.8L951.2 94.3L952.2 95.2L953.5 96.0L956.0 96.6L958.9 96.2L960.8 95.2L961.8 94.3L962.9 92.4L963.4 91.0L963.7 88.0L963.3 86.0L962.9 84.7L962.0 83.5L960.5 82.0L958.8 81.0L959.2 80.6L960.3 80.0L962.8 79.9L965.0 80.5L967.5 82.0L969.1 83.4L970.4 85.1L971.4 87.1L972.0 90.4L972.0 92.7L971.6 96.0L971.4 96.9L970.0 99.5L968.4 101.8L966.3 103.8L963.9 105.4L960.0 106.5L957.0 106.5L955.1 106.2L952.1 105.4L950.1 104.3L948.3 103.1L946.2 101.3L943.5 97.9L941.7 94.0L940.6 90.0L940.4 89.0L940.5 84.0L941.2 81.9L941.7 79.1L944.5 73.1L947.1 69.6L949.2 67.6L952.7 65.1L956.0 63.6L958.2 62.9L960.0 62.5L963.0 62.3L966.0 62.4L968.9 62.8L971.9 63.7L976.8 65.8L981.4 69.1L984.9 72.7L987.0 75.6L989.1 79.3L990.3 82.1L991.5 86.0L992.4 94.0L991.5 103.0L990.4 107.0L988.5 111.9L986.0 116.5L984.0 119.5L980.2 123.7L976.5 127.0L972.8 129.4L968.9 131.4L966.0 132.5L962.0 133.5L955.0 134.3L728.0 134.3L727.1 134.3L726.0 133.6L722.9 129.6L720.0 126.5L717.4 124.0L713.8 121.9L711.0 121.5L710.2 121.7L709.8 122.1L710.9 124.7L711.6 125.9L714.1 129.4L716.6 131.9L719.9 134.5L720.2 135.0L719.9 135.3L718.2 135.2L715.5 133.0L712.7 131.9L711.0 131.6L708.0 131.7L705.1 132.7L703.9 133.4L702.0 135.5L701.9 136.0L702.0 136.5L702.8 137.8L704.3 139.1L707.1 140.2L708.0 140.4L712.9 140.2L715.7 139.1L718.1 137.4L718.9 137.4L719.3 137.9L718.9 138.5L716.8 140.2L714.7 142.2L712.1 145.6L709.8 150.0L710.2 150.5L711.0 150.7L713.8 150.2L716.4 148.9L720.1 145.6L723.9 141.4L725.6 139.1L726.2 138.7L727.0 138.5L958.0 138.5L962.8 138.1L968.9 136.3L971.8 135.1L977.4 131.9L982.4 127.9L984.9 125.4L987.9 121.4L991.3 115.9L994.0 109.6L995.4 105.0L996.4 99.0L996.4 90.0L996.2 88.1L995.4 84.0L994.2 80.2L991.3 74.2L988.4 70.1L985.5 67.0L963.4 45.0L962.0 43.5L960.5 40.9L959.5 38.0L959.1 35.0L959.5 31.0L960.5 28.1L962.1 25.6L963.6 24.0L965.2 22.9L968.1 21.8L969.0 21.6L970.8 21.8L973.8 22.8L975.5 24.0L977.3 26.2L978.2 28.2L978.4 30.0L978.0 31.1L977.4 29.1L976.2 27.2L974.8 25.9L972.8 24.9L971.0 24.6L969.1 24.8L967.2 25.7L966.1 26.5L965.1 27.6L963.8 30.2L963.5 32.0L963.5 34.0L963.7 35.9L964.7 37.8L965.5 39.0L967.0 40.5L968.2 41.3L970.2 42.2L971.0 42.3L974.0 42.3L975.4 42.0L977.5 41.0L979.6 39.1L981.3 36.8L982.3 34.0L982.7 30.0L982.3 27.0L980.9 23.6L978.6 20.9L976.4 19.1L973.8 17.8L973.0 17.6L968.0 17.4ZM934.0 75.7L933.3 75.9L930.6 78.2L927.7 81.2L922.1 87.6L918.2 92.7L913.6 100.1L910.6 106.1L908.9 110.2L906.6 117.0L905.6 122.0L905.6 123.0L906.1 123.7L907.0 124.0L917.0 123.9L918.0 123.9L918.8 123.6L919.1 122.9L918.7 120.0L918.5 117.0L918.7 111.0L918.9 109.2L920.6 102.1L924.6 92.1L930.5 82.1L934.2 76.8L934.4 76.1ZM920.2 83.7L914.2 88.7L909.5 93.0L899.4 102.9L890.6 112.2L888.0 115.5L885.1 118.6L882.1 122.6L881.9 123.2L882.2 123.7L883.0 124.0L884.0 123.9L894.0 123.9L894.9 123.7L895.6 123.1L897.8 117.2L902.1 108.7L906.5 102.1L911.6 95.2L917.5 88.0L920.9 84.4L921.2 83.8L920.8 83.5ZM933.0 83.6L932.1 84.6L929.8 89.2L927.8 94.2L926.7 98.1L925.7 105.0L925.6 109.0L925.9 111.8L926.8 115.8L927.9 118.7L929.7 121.8L931.1 123.5L933.0 124.0L940.0 123.9L945.0 124.0L945.0 123.2L944.8 122.9L942.2 121.3L939.9 119.6L936.5 116.0L934.9 113.6L933.5 110.9L931.7 105.9L931.3 100.0L931.4 94.0L931.7 91.0L933.3 85.0L933.3 84.0Z");
+const W=2000,H=921,KEYS=['sol','orta','sag'],NAMES={sol:'Sol taraf',orta:'Orta taraf',sag:'Sağ taraf'};
+const FONTS={
+ 'Klasik el yazısı':'"Monotype Corsiva","Playball",cursive','Zarif':'"Great Vibes",cursive','Dans':'700 "Dancing Script",cursive',
+ 'Kalın süslü':'"Lobster",cursive','Kitap':'700 "Playfair Display",serif','Düz ve güçlü':'600 "Oswald",sans-serif'};
+const fontCss=(name,px)=>{const f=FONTS[name]||Object.values(FONTS)[0],m=f.match(/^(\d+) (.*)/);return m?`${m[1]} ${px}px ${m[2]}`:`${px}px ${f}`};
+const sec=(mode,text='')=>({mode,text,font:'Klasik el yazısı',color:'#2b2e2d',size:100,blob:null,zoom:1,x:0,y:0,turn:0});
+const fresh=()=>({frame:'klasik',fc:'#2b2e2d',bg:'#ffffff',cm:20,mir:false,sol:sec('resim'),orta:sec('yazi','SENİN\nVARLIĞINLA\nVAR OLDUM\nİYİ Kİ\nHAYATIMDASIN\nCANIM\nBABAM'),sag:sec('resim')});
+let S=fresh(),sel='sol';const IMG={};
+const $=q=>document.querySelector(q);
+
+/* ---- kayıt (yalnızca bu tarayıcı) ---- */
+const db=new Promise(r=>{try{const q=indexedDB.open('kupa',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+let st;const save=()=>{clearTimeout(st);st=setTimeout(async()=>{const d=await db;if(d)try{d.transaction('s','readwrite').objectStore('s').put(S,'son')}catch{}},400)};
+const load=async()=>{const d=await db;if(!d)return null;return new Promise(r=>{const q=d.transaction('s').objectStore('s').get('son');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})};
+
+/* ---- alanlar ---- */
+const FX={sol:2,sag:1301};           // süslü çerçevelerin sol kenarı
+const FW=697,FH=897,FY=8;
+function area(k){
+ if(S.frame==='klasik')return k==='orta'?{x:706,y:158,w:588,h:605}:{x:FX[k]+26,y:FY+25,w:FW-52,h:FH-50,oct:1};
+ const x={sol:0,orta:W/3,sag:W*2/3}[k],p=S.frame==='ince'?34:0;return{x:x+p,y:p,w:W/3-2*p,h:H-2*p};
+}
+function shape(c,a){c.beginPath();if(!a.oct){c.rect(a.x,a.y,a.w,a.h);return}
+ const dx=89,dy=80,{x,y,w,h}=a;c.moveTo(x+dx,y);c.lineTo(x+w-dx,y);c.lineTo(x+w,y+dy);c.lineTo(x+w,y+h-dy);c.lineTo(x+w-dx,y+h);c.lineTo(x+dx,y+h);c.lineTo(x,y+h-dy);c.lineTo(x,y+dy);c.closePath()}
+function fit(k){const s=S[k],a=area(k),im=IMG[k],odd=s.turn%2,iw=odd?im.naturalHeight:im.naturalWidth,ih=odd?im.naturalWidth:im.naturalHeight;
+ const sc=Math.max(a.w/iw,a.h/ih)*s.zoom,mx=Math.abs(iw*sc-a.w)/2,my=Math.abs(ih*sc-a.h)/2;
+ s.x=Math.max(-mx,Math.min(mx,s.x));s.y=Math.max(-my,Math.min(my,s.y));return{a,sc,im}}
+function wrap(c,text,w){const out=[];for(const l of text.split('\n')){let cur='';for(const wd of l.trim().split(/\s+/)){const t=cur?cur+' '+wd:wd;if(cur&&c.measureText(t).width>w){out.push(cur);cur=wd}else cur=t}out.push(cur)}return out}
+function drawText(c,k){const s=S[k];if(!s.text.trim())return;const a=area(k),p=a.oct?44:S.frame==='klasik'?6:36,w=a.w-2*p,h=a.h-2*p-(a.oct?60:0),text=s.text.replace(/\s+$/,'');
+ const LH=1.16;let lo=8,hi=260,lines;const ok=px=>{c.font=fontCss(s.font,px);lines=wrap(c,text,w);return lines.length*px*LH<=h&&lines.every(l=>c.measureText(l).width<=w)};
+ for(let i=0;i<14;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}
+ const px=lo*s.size/100;c.font=fontCss(s.font,px);lines=wrap(c,text,w);c.fillStyle=s.color;c.textAlign='center';c.textBaseline='alphabetic';
+ const y0=a.y+a.h/2-lines.length*px*LH/2+px*.88;lines.forEach((l,i)=>c.fillText(l,a.x+a.w/2,y0+i*px*LH))}
+function drawFrame(c){c.fillStyle=c.strokeStyle=S.fc;
+ if(S.frame==='ince'){c.lineWidth=4;for(const k of KEYS){const a=area(k);c.strokeRect(a.x-10,a.y-10,a.w+20,a.h+20)}return}
+ if(S.frame!=='klasik')return;
+ const quad=(ox,oy,w,h,f)=>{for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]]){c.save();c.translate(ox+(a<0?w:0),oy+(b<0?h:0));c.scale(a,b);f();c.restore()}};
+ for(const k of['sol','sag']){const a=area(k);shape(c,a);c.lineWidth=2.6;c.stroke();
+  quad(FX[k],FY,FW,FH,()=>{c.fill(CORNER,'evenodd');c.beginPath();c.moveTo(124,13.7);c.lineTo(129.5,7);c.lineTo(FW/2+1,7);c.lineTo(FW/2+1,13.7);c.closePath();
+   c.moveTo(5.8,118);c.lineTo(13.4,113);c.lineTo(13.4,FH/2+1);c.lineTo(5.8,FH/2+1);c.closePath();c.fill()})}
+ quad(0,0,W,H,()=>c.fill(FLOUR,'evenodd'))}
+function render(c,w){c.save();c.setTransform(w/W,0,0,w/W,0,0);c.imageSmoothingQuality='high';c.fillStyle=S.bg;c.fillRect(0,0,W,H);
+ for(const k of KEYS){const s=S[k];if(s.mode==='yazi'){drawText(c,k);continue}if(!IMG[k])continue;
+  const f=fit(k),{a}=f;c.save();shape(c,a);c.clip();c.translate(a.x+a.w/2+s.x,a.y+a.h/2+s.y);c.rotate(s.turn*Math.PI/2);c.scale(f.sc,f.sc);c.drawImage(f.im,-f.im.naturalWidth/2,-f.im.naturalHeight/2);c.restore()}
+ drawFrame(c);c.restore()}
+
+/* ---- kupa görünümü ---- */
+const flat=document.createElement('canvas');flat.width=1400;flat.height=645;
+function drawMug(){const c=$('#m').getContext('2d'),R=250,cx=440,top=110,bh=2*R*1.16,dip=26,deg=+$('#rot').value,rot=deg*Math.PI/180,SPAN=280*Math.PI/180;
+ c.clearRect(0,0,880,760);
+ c.fillStyle='#14213d1f';c.beginPath();c.ellipse(cx,top+bh+20,R*1.08,30,0,0,7);c.fill();
+ const hs=Math.sin(Math.PI-rot),hx=cx+hs*R*.97;c.lineCap='round';
+ if(Math.abs(hs)>.05)for(const[w,col]of[[46,'#b9c4d4'],[38,'#f6f8fb']]){c.strokeStyle=col;c.lineWidth=w*(.55+.45*Math.abs(hs));c.beginPath();c.ellipse(hx,top+bh*.5,Math.abs(hs)*122,bh*.28,0,0,7);c.stroke()}
+ const body=()=>{c.beginPath();c.ellipse(cx,top,R,dip,0,Math.PI,0,true);c.lineTo(cx+R,top+bh);c.ellipse(cx,top+bh,R,dip,0,0,Math.PI);c.closePath()};
+ body();c.fillStyle='#fff';c.fill();
+ const ph=2*R*1.02,py=top+(bh-ph)/2;
+ for(let x=-R;x<R;x++){const t=Math.asin((x+.5)/R),u=(t+rot)/SPAN+.5;if(u<0||u>=1)continue;const du=Math.max(1,(Math.asin(Math.min(1,(x+1)/R))-Math.asin(x/R))/SPAN*1400);
+  c.drawImage(flat,Math.min(1399,u*1400),0,Math.min(du,1400-u*1400),645,cx+x,py+Math.cos(t)*dip,1.6,ph)}
+ const g=c.createLinearGradient(cx-R,0,cx+R,0);[[0,'#14213d66'],[.14,'#14213d1c'],[.3,'#ffffff30'],[.42,'#ffffff00'],[.75,'#14213d12'],[1,'#14213d70']].forEach(s=>g.addColorStop(...s));
+ body();c.fillStyle=g;c.fill();
+ c.beginPath();c.ellipse(cx,top,R,dip,0,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#b9c4d4';c.lineWidth=2;c.stroke();
+ const ig=c.createLinearGradient(cx-R,0,cx+R,0);ig.addColorStop(0,'#a9b5c8');ig.addColorStop(1,'#e6ebf2');c.beginPath();c.ellipse(cx,top+2,R-12,dip-7,0,0,7);c.fillStyle=ig;c.fill();
+ document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(b.dataset.r-deg)<8))}
+let raf;const paint=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const c=$('#c');render(c.getContext('2d'),c.width);flat.getContext('2d').drawImage(c,0,0,1400,645);drawMug();sync()})};
+const change=()=>{paint();save()};
+
+/* ---- bölümler ---- */
+const P={},B={};
+for(const k of KEYS){
+ const p=document.createElement('section');p.className='panel';p.innerHTML=`
+ <div class="head"><h2>${NAMES[k]}</h2><div class="seg"><button data-m="resim">Resim</button><button data-m="yazi">Yazı</button></div></div>
+ <div class="box" data-b="resim"><input type="file" accept="image/*" hidden>
+  <div class="row"><button class="btn" data-a="sec"></button><button class="btn" data-a="don">Döndür</button><button class="btn" data-a="sil">Kaldır</button></div>
+  <label class="f" data-z>Yakınlık<input type="range" data-p="zoom" min="0.4" max="4" step="0.01"></label>
+  <p class="hint"></p><p class="err" role="alert" hidden></p></div>
+ <div class="box" data-b="yazi"><label class="f">Yazı<textarea data-p="text" rows="4"></textarea></label>
+  <label class="f">Yazı tipi<select data-p="font">${Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')}</select></label>
+  <div class="two"><label class="f">Büyüklük<input type="range" data-p="size" min="30" max="100"></label><label class="f">Renk<input type="color" data-p="color"></label></div></div>`;
+ $('#panels').append(p);P[k]=p;const q=s=>p.querySelector(s),file=q('[type=file]');
+ p.addEventListener('focusin',()=>pick(k));
+ p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S[k].mode=b.dataset.m;pick(k);change()});
+ p.querySelectorAll('[data-p]').forEach(i=>i.oninput=()=>{const n=i.dataset.p,v=i.type==='range'?+i.value:i.value;if(n==='zoom'){const r=v/S[k].zoom;S[k].x*=r;S[k].y*=r}S[k][n]=v;change()});
+ q('[data-a=sec]').onclick=()=>file.click();
+ q('[data-a=don]').onclick=()=>{S[k].turn=(S[k].turn+1)%4;S[k].x=S[k].y=0;change()};
+ q('[data-a=sil]').onclick=()=>{delete IMG[k];S[k].blob=null;change()};
+ file.onchange=()=>{if(file.files[0])setImg(k,file.files[0]);file.value=''};
+ const h=document.createElement('button');h.className='hit';h.innerHTML='<span></span>';$('#stage').append(h);B[k]=h;
+ let d=null,moved=false;
+ h.onpointerdown=e=>{pick(k);moved=false;if(!hasImg(k))return;h.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,ox:S[k].x,oy:S[k].y}};
+ h.onpointermove=e=>{if(!d)return;const r=W/$('#stage').clientWidth;S[k].x=d.ox+(e.clientX-d.x)*r;S[k].y=d.oy+(e.clientY-d.y)*r;moved=true;paint()};
+ h.onpointerup=h.onpointercancel=()=>{if(d&&moved)save();d=null};
+ h.onclick=()=>{pick(k);if(S[k].mode==='yazi')q('textarea').focus();else if(!IMG[k])file.click()};
+ h.onkeydown=e=>{const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(m&&hasImg(k)){e.preventDefault();S[k].x+=m[0];S[k].y+=m[1];change()}};
+ for(const el of[h,p]){el.addEventListener('dragover',e=>{e.preventDefault();h.classList.add('drop')});el.addEventListener('dragleave',()=>h.classList.remove('drop'));
+  el.addEventListener('drop',e=>{e.preventDefault();h.classList.remove('drop');const f=e.dataTransfer.files[0];if(f)setImg(k,f)})}
+}
+const hasImg=k=>S[k].mode==='resim'&&!!IMG[k];
+function pick(k){sel=k;KEYS.forEach(n=>{P[n].classList.toggle('on',n===k);B[n].classList.toggle('on',n===k)})}
+function decode(blob){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),i=new Image;i.onload=()=>ok(i);i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
+async function setImg(k,blob){const e=P[k].querySelector('.err');e.hidden=true;pick(k);S[k].mode='resim';
+ try{IMG[k]=await decode(blob);Object.assign(S[k],{blob,zoom:1,x:0,y:0,turn:0})}catch{e.textContent='Bu dosya açılamadı. JPG veya PNG bir resim seç.';e.hidden=false}change()}
+const val=(el,v)=>{if(document.activeElement!==el||el.type==='range')el.value=v};
+function sync(){for(const k of KEYS){const s=S[k],p=P[k],im=hasImg(k),a=k==='orta'&&S.frame==='klasik'?{x:700,w:600}:{x:{sol:0,orta:W/3,sag:S.frame==='klasik'?1300:W*2/3}[k],w:S.frame==='klasik'?700:W/3};
+  p.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===s.mode));p.querySelectorAll('[data-b]').forEach(b=>b.hidden=b.dataset.b!==s.mode);
+  p.querySelectorAll('[data-p]').forEach(i=>val(i,s[i.dataset.p]));
+  p.querySelector('[data-a=sec]').textContent=im?'Değiştir':'Resim seç';p.querySelector('[data-a=don]').hidden=p.querySelector('[data-a=sil]').hidden=p.querySelector('[data-z]').hidden=!im;
+  const low=im&&W/(S.cm/2.54)/fit(k).sc<130;
+  p.querySelector('.hint').textContent=im?(low?'Bu resmin çözünürlüğü düşük, baskıda bulanık çıkabilir.':'Resmi yukarıda sürükleyerek yerleştir. Kaymıyorsa önce yakınlığı artır.'):'JPG veya PNG. Dosyayı buraya sürükleyebilirsin.';
+  const h=B[k];h.style.left=a.x/W*100+'%';h.style.width=a.w/W*100+'%';h.classList.toggle('img',im);
+  h.firstChild.textContent=im?'':s.mode==='resim'?'Resim ekle':s.text.trim()?'':'Yazı ekle';h.setAttribute('aria-label',NAMES[k]+(im?', resmi ok tuşlarıyla kaydır':s.mode==='resim'?', resim ekle':', yazıyı düzenle'))}
+ val($('#frame'),S.frame);val($('#fc'),S.fc);val($('#bg'),S.bg);val($('#cm'),S.cm);$('#mir').checked=S.mir;
+ $('#size').textContent=`Baskı ölçüsü ${S.cm.toLocaleString('tr')} × ${(S.cm*H/W).toLocaleString('tr',{maximumFractionDigits:1})} cm`}
+$('#frame').onchange=e=>{S.frame=e.target.value;change()};
+$('#fc').oninput=e=>{S.fc=e.target.value;change()};$('#bg').oninput=e=>{S.bg=e.target.value;change()};
+$('#cm').oninput=e=>{const v=+e.target.value;if(v>=10&&v<=30){S.cm=v;change()}};$('#cm').onblur=e=>e.target.value=S.cm;
+$('#mir').onchange=e=>{S.mir=e.target.checked;save()};
+$('#reset').onclick=()=>{if(confirm('Resimler ve yazılar silinsin mi?')){S=fresh();KEYS.forEach(k=>delete IMG[k]);change()}};
+$('#rot').oninput=drawMug;$('#views').onclick=e=>{if(e.target.dataset.r){$('#rot').value=e.target.dataset.r;drawMug()}};
+{let d=null;const m=$('#m');m.onpointerdown=e=>{d={x:e.clientX,r:+$('#rot').value};m.setPointerCapture(e.pointerId)};m.onpointermove=e=>{if(d){$('#rot').value=d.r-(e.clientX-d.x)*.5;drawMug()}};m.onpointerup=m.onpointercancel=()=>d=null}
+
+/* ---- indirme: PNG içine gerçek baskı ölçüsü yazılır ---- */
+function crc(b){let c=~0;for(const x of b){c^=x;for(let i=0;i<8;i++)c=c>>>1^(c&1?0xEDB88320:0)}return~c>>>0}
+async function png(){await fonts();const c=document.createElement('canvas');c.width=4000;c.height=1842;const x=c.getContext('2d');render(x,4000);let o=c;
+ if(S.mir){o=document.createElement('canvas');o.width=4000;o.height=1842;const y=o.getContext('2d');y.translate(4000,0);y.scale(-1,1);y.drawImage(c,0,0)}
+ const blob=await new Promise(r=>o.toBlob(r,'image/png'));if(!blob)throw 0;const chunk=new Uint8Array(21),v=new DataView(chunk.buffer),ppm=Math.round(4000/(S.cm/100));
+ v.setUint32(0,9);chunk.set([112,72,89,115],4);v.setUint32(8,ppm);v.setUint32(12,ppm);chunk[16]=1;v.setUint32(17,crc(chunk.subarray(4,17)));
+ return new Blob([blob.slice(0,33),chunk,blob.slice(33)],{type:'image/png'})}
+document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{const e=$('#derr');e.hidden=true;b.disabled=true;b.textContent='Hazırlanıyor…';
+ try{const u=URL.createObjectURL(await png()),a=document.createElement('a');a.href=u;a.download=S.mir?'kupa-tasarimi-ters.png':'kupa-tasarimi.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2e4)}
+ catch{e.textContent='Dosya hazırlanamadı. Daha küçük resimlerle yeniden dene.';e.hidden=false}b.disabled=false;b.textContent='Tasarımı indir'});
+const fonts=()=>Promise.race([Promise.allSettled(Object.keys(FONTS).map(f=>document.fonts.load(fontCss(f,40),'AĞİŞığşÇÖÜ'))),new Promise(r=>setTimeout(r,4000))]);
+(async()=>{pick('sol');paint();const o=await load().catch(()=>null);if(o){S=Object.assign(fresh(),o);await Promise.all(KEYS.map(async k=>{if(S[k].blob)try{IMG[k]=await decode(S[k].blob)}catch{S[k].blob=null}}));paint()}await fonts();paint()})();
+</script>
+</body>
+</html>
